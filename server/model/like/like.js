@@ -5,7 +5,7 @@ import MatchModel from '../matches/schema.js';
 import MissedMatchModel from '../missedMatch/schema.js';
 import { UserModel } from '../index.js';
 import { ResponseUtility, PropsValidationUtility } from '../../utility/index.js';
-import { RedisClient, UnifiedNotificationService } from '../../services/index.js';
+import { RedisClient, UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
   SUCCESS_CODE,
   FREE_USER_LIKE_LIMIT,
@@ -14,6 +14,7 @@ import {
   UNDO_PASS_REDIS_PREFIX,
   MATCH_STATUS,
   TYPE_OF_NOTIFICATIONS,
+  NOTIFICATION_CATEGORIES,
   DUPLICATE_KEY_ERROR_CODE,
 } from '../../constants.js';
 
@@ -92,7 +93,7 @@ export default async ({ userId, likedUserId, likeIdempotencyKey }) => {
       if (missedMatch) {
         await MissedMatchModel.findByIdAndUpdate(missedMatch._id, { deleted: true });
       }
-      await RedisClient.del(`${UNDO_PASS_REDIS_PREFIX}${userId}`).catch(() => {});
+      await RedisClient.del(`${UNDO_PASS_REDIS_PREFIX}${userId}`).catch(() => { });
     }
 
     if (!currentUser.isPremium) {
@@ -108,12 +109,13 @@ export default async ({ userId, likedUserId, likeIdempotencyKey }) => {
     if (!mutualLike) {
       UnifiedNotificationService({
         userId: likedUserId,
-        title: 'New Admirer',
-        subtitle: `${currentUser.firstName || 'Someone'} liked your profile!`,
+        category: NOTIFICATION_CATEGORIES.NEW_ADMIRERS,
+        ...NotificationTemplates.newAdmirer({ admirerName: currentUser.firstName }),
+        sourceRef: userId,
         type: TYPE_OF_NOTIFICATIONS.NEW_ADMIRER,
         reference: newLike._id.toString(),
         payload: { event: 'NEW_LIKE', likeId: newLike._id.toString(), admirerId: userId.toString() },
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     let matchCreated = false;
@@ -142,12 +144,18 @@ export default async ({ userId, likedUserId, likeIdempotencyKey }) => {
 
         UnifiedNotificationService({
           userId: likedUserId,
-          title: "It's a Match!",
-          subtitle: `You matched with ${currentUser.firstName || 'someone'}!`,
+          category: NOTIFICATION_CATEGORIES.NEW_MATCHES,
+          ...NotificationTemplates.newMatch({ matchName: currentUser.firstName || 'someone' }),
+          sourceRef: userId,
           type: TYPE_OF_NOTIFICATIONS.MATCH,
           reference: savedMatch._id.toString(),
-          payload: { event: 'MATCH_CREATED', matchId: savedMatch._id.toString(), matchedUserId: userId.toString() },
-        }).catch(() => {});
+          payload: {
+            event: 'MATCH_CREATED',
+            matchId: savedMatch._id.toString(),
+            matchedUserId: userId.toString(),
+            matchedUserName: currentUser.firstName,
+          },
+        }).catch(() => { });
       }
     }
 
