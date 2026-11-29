@@ -4,7 +4,7 @@ const { Schema, model } = mongoose;
 
 const AppDetailSchema = new Schema(
   {
-    title: { type: String, trim: true, required: true },
+    title: { type: String, trim: true },
     description: { type: String, trim: true },
     version: { type: String, trim: true },
     logoUrl: { type: String },
@@ -19,6 +19,13 @@ const AppDetailSchema = new Schema(
       linkedin: { type: String },
     },
     isActive: { type: Boolean, default: true },
+    aboutUs: { type: String },
+    aboutUsUpdatedOn: { type: Date },
+    privacyPolicy: { type: String },
+    privacyPolicyUpdatedOn: { type: Date },
+    termsAndConditions: { type: String },
+    termsAndConditionsUpdatedOn: { type: Date },
+    createdOn: { type: Date },
   },
   { timestamps: true },
 );

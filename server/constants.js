@@ -71,6 +71,7 @@ export const TYPE_OF_NOTIFICATIONS = {
   DATE_REMINDER: 6,
   MATCH_EXPIRING: 7,
   DATE_REQUEST_EXPIRING: 8,
+  PROMOTION: 9,
 };
 
 export const ADMIN_USER_ACTIONS = {
@@ -153,7 +154,9 @@ export const MAX_LOVE_LANGUAGES = 2;
 export const MAX_PETS = 3;
 export const MAX_SEXUALITY_OPTIONS = 2;
 export const MAX_ETHNICITIES = 3;
-export const MAX_FIRST_DATE_PREFERENCES = 3;
+export const MAX_FIRST_DATE_PREFERENCES = 4;
+export const MIN_FIRST_DATE_SELECTIONS = 1;
+export const MAX_FIRST_DATE_SELECTIONS = 4;
 
 export const MAX_PROMPTS = 4;
 export const MAX_PROMPT_RESPONSE_LENGTH = 300;
@@ -594,3 +597,89 @@ export const NOTIFICATION_CHANNELS = Object.freeze({
 });
 
 export const PROFILE_PROGRESS_STEP_WEIGHT = 4;
+
+export const USER_PROJECTION = USER_DISPLAY_PROJECTION;
+
+export const NO_PROFILES_FOUND = 'No result found';
+export const PROFILE_FETCH_SUCCESS = 'Profiles fetched successfully';
+
+export const DATE_PREFERENCES = ['Men', 'Women', 'Non-binary'];
+
+export const AVAILABILITY = ['Free this weekend', 'Free next week', 'Free in 2 weeks', 'Not sure yet'];
+
+export const LANGUAGES = [
+  'Afar', 'Afrikaans', 'Albanian', 'American Sign Language', 'Amharic', 'Arabic', 'Aramaic', 'Armenian',
+  'Assamese', 'Australian Sign Language', 'Austrian Sign Language', 'Aymara', 'Azerbaijani', 'Bambara',
+  'Balochi', 'Basque', 'Belarusian', 'Berber', 'Bhojpuri', 'Black American Sign Language', 'Bodo', 'Breton',
+  'British Sign Language', 'Bengali', 'Bosnian', 'Bulgarian', 'Burmese', 'Cantonese', 'Catalan', 'Cebuano',
+  'Chechen', 'Chewa', 'Comorian', 'Corsican', 'Creole', 'Chichewa', 'Chinese (Mandarin)',
+  'Chinese Sign Language', 'Croatian', 'Czech', 'Dakhini', 'Dogri', 'Dzongkha', 'Dhivehi', 'Danish', 'Dutch',
+  'English', 'Esperanto', 'Estonian', 'Ewe', 'Faroese', 'Fijian', 'Filipino', 'Finnish', 'French',
+  'French Sign Language', 'Frisian', 'Fulani', 'Galician', 'Garhwali', 'Georgian', 'German',
+  'German Sign Language', 'Greek', 'Guarani', 'Gujarati', 'Hakka', 'Haryanvi', 'Hawaiian', 'Hiligaynon',
+  'Haitian Creole', 'Hausa', 'Hebrew', 'Hindi', 'Hmong', 'Hokkien', 'Hungarian', 'Icelandic', 'Igbo',
+  'Indo-Pakistani Sign Language', 'Ilocano', 'Indonesian', 'Irish', 'Italian', 'Italian Sign Language',
+  'Jamaican Patois', 'Japanese', 'Japanese Sign Language', 'Javanese', 'Kannada', 'Kashmiri', 'Kazakh',
+  'Khmer', 'Kikongo', 'Kinyarwanda', 'Kirundi', 'Klingon', 'Kodava', 'Konkani', 'Korean', 'Krio', 'Kumaoni',
+  'Kurdish', 'Kutchi', 'Kyrgyz', 'Lao', 'Latin', 'Latvian', 'Lingala', 'Lithuanian', 'Luganda', 'Luo',
+  'Luxembourgish', 'Macedonian', 'Maithili', 'Malagasy', 'Malay', 'Malayalam', 'Maltese', 'Manipuri',
+  'Maori', 'Marathi', 'Marwari', 'Mayan', 'Meitei', 'Meiteilon (Maripuri)', 'Mexican Sign Language', 'Mizo',
+  'Mongolian', 'Myanmar (Burmese)', 'Montenegrin', 'Nahuatl', 'Ndebele', 'Nepali', 'Norwegian', 'Occitan',
+  'Odia', 'Oromo', 'Pahari', 'Papiamento', 'Pashto', 'Persian (Farsi)', 'Polish', 'Portuguese', 'Punjabi',
+  'Quechua', 'Rajasthani', 'Romanian', 'Romansh', 'Russian', 'Sami', 'Sankethi', 'Sanskrit', 'Scots Gaelic',
+  'Santali', 'Saurashtra', 'Samoan', 'Serbian', 'Sepedi', 'Sesotho', 'Setswana', 'Seychelles Creole',
+  'Shona', 'Sindebele', 'Sindhi', 'Sinhala', 'Slovak', 'Slovenian', 'Somali', 'Spanish',
+  'Spanish Sign Language', 'Sranan Tongo', 'Sundanese', 'Swahili', 'Swati', 'Swedish',
+  'Swedish Sign Language', 'Swiss-German Sign Language', 'Tagalog', 'Taiwanese', 'Tajik', 'Tamil', 'Tatar',
+  'Telugu', 'Teochew', 'Thai', 'Tibetan', 'Tigrinya', 'Tsonga', 'Tulu', 'Tunsian', 'Tongan', 'Turkish',
+  'Turkmen', 'Twi', 'Ukrainian', 'Urdu', 'Uyghur', 'Uzbek', 'Valencian', 'Venda', 'Vietnamese', 'Welsh',
+  'Wolof', 'Xhosa', 'Yiddish', 'Yoruba', 'Zulu',
+];
+
+export const VERIFICATION_STATUS = Object.freeze({
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+});
+
+export const VERIFICATION_ACTIONS = ['thumbs_up', 'victory_sign', 'open_hand'];
+export const MAX_PROFILE_VERIFICATION_ATTEMPTS = 10;
+
+export const EMAIL_VERIFICATION_MAX_ATTEMPTS = 3;
+export const EMAIL_VERIFICATION_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+export const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
+export const EMAIL_VERIFICATION_TOKEN_EXPIRY_MS = 20 * 60 * 1000;
+
+export const SAFETY_CENTER_URL = process.env.SAFETY_CENTER_URL || '';
+export const DEFAULT_SMS_COUNTRY_CODE = process.env.DEFAULT_SMS_COUNTRY_CODE || '+1';
+
+export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
+  newMatches: { push: true, email: true, sms: false },
+  newDateRequests: { push: true, email: true, sms: false },
+  newAdmirers: { push: false, email: false, sms: false },
+  firstDateReminders: { push: true, email: true, sms: true },
+  expiringMatches: { push: true, email: false, sms: false },
+  expiringDateRequests: { push: true, email: false, sms: false },
+  promotionsAndOffers: { push: false, email: false, sms: false },
+  dateConfirmations: { push: true, email: true, sms: true },
+  dateCancellations: { push: true, email: true, sms: false },
+  dateReschedules: { push: true, email: true, sms: false },
+  messages: { push: true, email: false, sms: false },
+});
+
+export const NOTIFICATION_CATEGORY_GROUPS = Object.freeze({
+  push: Object.freeze({
+    dateConfirmations: 'firstDateReminders',
+    dateCancellations: 'firstDateReminders',
+  }),
+  email: Object.freeze({
+    dateConfirmations: 'firstDateReminders',
+    dateCancellations: 'firstDateReminders',
+    messages: 'firstDateReminders',
+  }),
+  sms: Object.freeze({
+    dateConfirmations: 'firstDateReminders',
+  }),
+});
+
+export const BROADCAST_BATCH_SIZE = 100;

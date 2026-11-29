@@ -19,8 +19,9 @@ class ImageUploadError extends Error {
 
 const toBuffer = (image) => {
   if (Buffer.isBuffer(image)) return image;
+  if (Buffer.isBuffer(image?.buffer)) return image.buffer;
   if (image?.data) return Buffer.from(image.data);
-  throw new ImageUploadError('image must be a Buffer or an object with a data property');
+  throw new ImageUploadError('image must be a Buffer or an object with a buffer or data property');
 };
 
 const validateImage = async (buffer) => {

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { ResponseUtility, HashUtility } from '../../utility/index.js';
-import { AdminModel } from '../../schemas/index.js';
+import AdminModel from './index.js';
 import { MIN_PASSWORD_LENGTH, DUPLICATE_KEY_ERROR_CODE } from '../../constants.js';
 
 const timingSafeStringEqual = (a, b) => {

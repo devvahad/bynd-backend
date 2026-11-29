@@ -14,12 +14,12 @@ export default async ({ email }) => {
       throw ResponseUtility.MISSING_PROPS();
     }
 
-    const user = await UserModel.findOne({ email: normalizedEmail, isDeleted: false });
+    const user = await UserModel.findOne({ email: normalizedEmail, deleted: false });
     if (!user) {
       throw ResponseUtility.NO_USER();
     }
 
-    if (user.isVerified) {
+    if (user.verified) {
       throw ResponseUtility.EMAIL_ALREADY_VERIFIED();
     }
 
@@ -40,7 +40,7 @@ export default async ({ email }) => {
     }
 
     const updatedUser = await UserModel.findOneAndUpdate(
-      { _id: user._id, isDeleted: false, isVerified: false },
+      { _id: user._id, deleted: false, verified: { $ne: true } },
       {
         $set: {
           verificationCode,
