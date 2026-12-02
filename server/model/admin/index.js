@@ -18,8 +18,6 @@ const AdminSchema = new Schema(
   { timestamps: true },
 );
 
-AdminSchema.index({ email: 1 });
-
 const AdminModel = model('Admin', AdminSchema);
 
 export default AdminModel;
