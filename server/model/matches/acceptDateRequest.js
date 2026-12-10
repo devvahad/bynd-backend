@@ -1,10 +1,10 @@
 import DateRequestModel from './dateRequestSchema.js';
 import MatchModel from './schema.js';
 import { UserModel } from '../index.js';
-import { ResponseUtility, PropsValidationUtility } from '../../utility/index.js';
-import { UnifiedNotificationService } from '../../services/index.js';
+import { ResponseUtility, PropsValidationUtility, TimeConversionUtility } from '../../utility/index.js';
+import { UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
-  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS,
+  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS, NOTIFICATION_CATEGORIES,
 } from '../../constants.js';
 
 export default async ({ userId, requestId }) => {
@@ -39,7 +39,7 @@ export default async ({ userId, requestId }) => {
   }
 
   const [sender, receiver] = await Promise.all([
-    UserModel.findOne({ _id: request.senderRef, blocked: false, deleted: false }).select('firstName photos'),
+    UserModel.findOne({ _id: request.senderRef, blocked: false, deleted: false }).select('firstName photos timezone'),
     UserModel.findOne({ _id: userId, blocked: false, deleted: false }).select('firstName photos timezone'),
   ]);
 
@@ -66,16 +66,23 @@ export default async ({ userId, requestId }) => {
     ),
   ]);
 
+  const confirmationTimezone = sender.timezone || receiver.timezone;
   UnifiedNotificationService({
     userId: request.senderRef,
-    title: 'Date Confirmed',
-    subtitle: `${receiver.firstName} accepted your ${request.dateType} date request!`,
+    category: NOTIFICATION_CATEGORIES.DATE_CONFIRMATIONS,
+    ...NotificationTemplates.dateConfirmation({
+      partnerName: receiver.firstName,
+      date: TimeConversionUtility.formatShortDateInTimezone(requestDateTime, confirmationTimezone),
+      time: TimeConversionUtility.formatTimeInTimezone(requestDateTime, confirmationTimezone),
+      location: request.location.name,
+    }),
+    sourceRef: userId,
     type: TYPE_OF_NOTIFICATIONS.DATE_REQUEST,
     reference: updatedRequest._id.toString(),
     payload: {
       event: 'DATE_REQUEST_ACCEPTED', matchId: updatedMatch._id.toString(), dateRequestId: updatedRequest._id.toString(),
     },
-  }).catch(() => {});
+  }).catch(() => { });
 
   const addressParts = request.location.address.split(',').map((part) => part.trim());
   let city = null;

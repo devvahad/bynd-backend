@@ -3,9 +3,9 @@ import MatchModel from './schema.js';
 import { UserModel } from '../index.js';
 import LikeModel from '../like/schema.js';
 import { ResponseUtility, PropsValidationUtility } from '../../utility/index.js';
-import { UnifiedNotificationService } from '../../services/index.js';
+import { UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
-  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS,
+  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS, NOTIFICATION_CATEGORIES,
 } from '../../constants.js';
 
 export default async ({ userId, requestId, declineReason }) => {
@@ -63,17 +63,18 @@ export default async ({ userId, requestId, declineReason }) => {
       { $set: { deleted: true } },
     ),
   ]);
-  
+
   UnifiedNotificationService({
     userId: request.senderRef,
-    title: 'Date Request Declined',
-    subtitle: `${receiver.firstName} declined your date request.`,
+    category: NOTIFICATION_CATEGORIES.DATE_CANCELLATIONS,
+    ...NotificationTemplates.dateCancellation({ partnerName: receiver.firstName, declined: true }),
+    sourceRef: userId,
     type: TYPE_OF_NOTIFICATIONS.DATE_REQUEST,
     reference: request._id.toString(),
     payload: {
       event: 'DATE_REQUEST_REJECTED', matchId: request.matchRef.toString(), dateRequestId: request._id.toString(), declinedBy: userId.toString(),
     },
-  }).catch(() => {});
+  }).catch(() => { });
 
   return ResponseUtility.SUCCESS({
     message: 'Date request declined successfully.',
