@@ -7,9 +7,12 @@ import MatchModel from '../model/matches/schema.js';
 import DateRequestModel from '../model/matches/dateRequestSchema.js';
 import { redis } from './redis.js';
 import { TokenUtility } from '../utility/index.js';
-import { UnifiedNotificationService } from './unifiedNotification.js';
+import UnifiedNotificationService from './unifiedNotification.js';
+import NotificationTemplates from './notificationTemplates.js';
 import { logger } from './logger.js';
-import { MATCH_STATUS, DATE_REQUEST_STATUS, TYPE_OF_NOTIFICATIONS } from '../constants.js';
+import {
+  MATCH_STATUS, DATE_REQUEST_STATUS, TYPE_OF_NOTIFICATIONS, NOTIFICATION_CATEGORIES,
+} from '../constants.js';
 
 let io;
 const activeChats = new Map();
@@ -141,7 +144,26 @@ export const StartSocket = async (server) => {
       try {
         const { to, message, messageType = 'text', replyTo } = data || {};
 
-        if (!to || messageType !== 'text' || !message || typeof message !== 'string') return;
+        if (!to || !messageType || typeof messageType !== 'string') {
+          socket.emit('chat-error', { message: 'Invalid message payload.' });
+          return;
+        }
+
+        if (messageType === 'text' && (!message || typeof message !== 'string' || !message.trim())) {
+          socket.emit('chat-error', { message: 'Message content is required for text messages.' });
+          return;
+        }
+
+        if (messageType !== 'text' && (message === undefined || message === null || message === '')) {
+          socket.emit('chat-error', { message: 'Invalid message payload.' });
+          return;
+        }
+
+        const senderExists = await UserModel.exists({ _id: userId, deleted: false });
+        if (!senderExists) {
+          socket.emit('chat-error', { message: 'Sender not found.' });
+          return;
+        }
 
         const chatDisabled = await isChatDisabledBetweenUsers(userId, to);
         if (chatDisabled) {
@@ -157,7 +179,7 @@ export const StartSocket = async (server) => {
           return;
         }
 
-        const content = message.trim();
+        const content = messageType === 'text' ? message.trim() : String(message);
 
         const matchCheck = await MatchModel.findOne({
           $or: [{ user1Ref: userId, user2Ref: to }, { user1Ref: to, user2Ref: userId }],
@@ -194,23 +216,37 @@ export const StartSocket = async (server) => {
           return;
         }
 
-        const recipient = await UserModel.findOne({ _id: to });
-        if (!recipient) return;
+        const recipient = await UserModel.findOne({ _id: to, deleted: false });
+        if (!recipient) {
+          socket.emit('chat-error', { message: 'Recipient not found.' });
+          return;
+        }
 
         const newMessage = await MessageModel.create({
           from: userId, to, content, messageType, sentAt: now, replyTo: replyTo || null,
         });
 
+
         const sender = await UserModel.findOne({ _id: userId }, { firstName: 1, photos: 1 });
         if (sender) {
-          UnifiedNotificationService({
-            userId: to,
-            title: 'New Message',
-            subtitle: `${sender.firstName} sent you a message.`,
-            type: TYPE_OF_NOTIFICATIONS.MESSAGE,
-            reference: newMessage._id.toString(),
-            payload: { event: 'NEW_MESSAGE', sourceRef: userId },
-          }).catch(() => { });
+          setImmediate(async () => {
+            try {
+              const conversationCount = await MessageModel.countDocuments({
+                $or: [{ from: userId, to }, { from: to, to: userId }],
+              });
+              await UnifiedNotificationService({
+                userId: to,
+                category: NOTIFICATION_CATEGORIES.MESSAGES,
+                ...NotificationTemplates.newMessage({ senderName: sender.firstName, includeEmail: conversationCount === 1 }),
+                sourceRef: userId,
+                type: TYPE_OF_NOTIFICATIONS.MESSAGE,
+                reference: newMessage._id.toString(),
+                payload: { event: 'NEW_MESSAGE', sourceRef: String(userId), type: TYPE_OF_NOTIFICATIONS.MESSAGE },
+              });
+            } catch (err) {
+              logger.error(`Message notification failed: ${err.message}`);
+            }
+          });
         }
 
         const updates = {};
@@ -266,6 +302,7 @@ export const StartSocket = async (server) => {
         }
       } catch (err) {
         logger.error(`send-message error: ${err.message}`);
+        socket.emit('chat-error', { message: 'Failed to send message.' });
       }
     });
 

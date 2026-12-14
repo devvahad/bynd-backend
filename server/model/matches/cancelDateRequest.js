@@ -3,9 +3,9 @@ import MatchModel from './schema.js';
 import { UserModel } from '../index.js';
 import LikeModel from '../like/schema.js';
 import { ResponseUtility, PropsValidationUtility } from '../../utility/index.js';
-import { UnifiedNotificationService } from '../../services/index.js';
+import { UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
-  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, TYPE_OF_NOTIFICATIONS,
+  SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, TYPE_OF_NOTIFICATIONS, NOTIFICATION_CATEGORIES,
 } from '../../constants.js';
 
 export default async ({ userId, requestId }) => {
@@ -63,14 +63,16 @@ export default async ({ userId, requestId }) => {
   ]);
 
   if (notifiedUser && cancellingUser) {
+    const content = NotificationTemplates.dateCancellation({ partnerName: cancellingUser.firstName });
     UnifiedNotificationService({
       userId: notifyUserId,
-      title: 'Date Cancelled',
-      subtitle: `${cancellingUser.firstName} cancelled your date.`,
+      category: NOTIFICATION_CATEGORIES.DATE_CANCELLATIONS,
+      ...content,
+      sourceRef: userId,
       type: TYPE_OF_NOTIFICATIONS.DATE_REQUEST,
       reference: updatedRequest._id.toString(),
       payload: { event: 'DATE_REQUEST_CANCELLED', dateRequestId: updatedRequest._id.toString(), cancelledBy: userId.toString() },
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   return ResponseUtility.SUCCESS({

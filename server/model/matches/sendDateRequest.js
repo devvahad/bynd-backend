@@ -3,10 +3,10 @@ import DateRequestModel from './dateRequestSchema.js';
 import MatchModel from './schema.js';
 import { UserModel } from '../index.js';
 import { ResponseUtility, PropsValidationUtility, TimeConversionUtility } from '../../utility/index.js';
-import { UnifiedNotificationService } from '../../services/index.js';
+import { UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
   SUCCESS_CODE, MATCH_STATUS, DATE_REQUEST_STATUS, FIRST_DATE_ACTIVITIES,
-  TYPE_OF_NOTIFICATIONS, PLAN_DATE_EXPIRY_HOURS, DUPLICATE_KEY_ERROR_CODE,
+  TYPE_OF_NOTIFICATIONS, PLAN_DATE_EXPIRY_HOURS, DUPLICATE_KEY_ERROR_CODE, NOTIFICATION_CATEGORIES,
 } from '../../constants.js';
 
 const FREE_USER_DAILY_REQUEST_LIMIT = 2;
@@ -165,8 +165,9 @@ export default async ({
 
     UnifiedNotificationService({
       userId: receiverId,
-      title: 'New Date Request',
-      subtitle: `${sender.firstName} sent you a ${dateType} date request at ${location.name}`,
+      category: NOTIFICATION_CATEGORIES.NEW_DATE_REQUESTS,
+      ...NotificationTemplates.newDateRequest({ senderName: sender.firstName, dateType, locationName: location.name }),
+      sourceRef: sender._id,
       type: TYPE_OF_NOTIFICATIONS.DATE_REQUEST,
       reference: savedRequest._id.toString(),
       payload: {
@@ -174,11 +175,12 @@ export default async ({
         requestId: savedRequest._id.toString(),
         senderId: sender._id.toString(),
         senderName: sender.firstName,
+        senderPhoto: sender.photos?.find((p) => p.order === 0)?.url || null,
         dateType,
         dateTime: selectedDateTime.toISOString(),
         location: location.name,
       },
-    }).catch(() => {});
+    }).catch(() => { });
 
     return ResponseUtility.SUCCESS({
       message: 'Date request sent successfully.',
