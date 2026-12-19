@@ -2,7 +2,7 @@ export { default as UserControllers } from './user.js';
 export * from './resolvers/index.js';
 export * from './admin.js';
 export * from './faq.js';
-export * from './notification.js';
+export { default as NotificationControllers } from './notification.js';
 export * from './appDetail.js';
 export * from './authentication.js';
 export { default as BlockedContactsControllers } from './blockedContacts.js';

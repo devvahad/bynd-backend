@@ -1,5 +1,5 @@
 import { ResponseUtility, SchemaMapperUtility } from '../../utility/index.js';
-import { AppDetailModel } from '../../schemas/index.js';
+import AppDetailModel from './index.js';
 
 const MAX_CONTENT_LENGTH = 100000;
 const SINGLETON_FILTER = { createdOn: { $exists: true } };

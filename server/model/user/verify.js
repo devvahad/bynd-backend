@@ -12,12 +12,12 @@ const UserVerifyModel = async ({ email, code }) => {
     const normalizedEmail = email.trim().toLowerCase();
     const numericCode = Number(code);
 
-    const user = await UserModel.findOne({ email: normalizedEmail, isDeleted: false });
+    const user = await UserModel.findOne({ email: normalizedEmail, deleted: false });
     if (!user) {
       throw ResponseUtility.NO_USER();
     }
 
-    if (user.isVerified) {
+    if (user.verified) {
       throw ResponseUtility.EMAIL_ALREADY_VERIFIED();
     }
 
@@ -39,11 +39,11 @@ const UserVerifyModel = async ({ email, code }) => {
     const updatedUser = await UserModel.findOneAndUpdate(
       {
         _id: user._id,
-        isVerified: false,
+        verified: { $ne: true },
         verificationCode: numericCode,
       },
       {
-        isVerified: true,
+        verified: true,
         verificationCode: null,
         verificationCodeExpiry: null,
         verificationTries: 0,

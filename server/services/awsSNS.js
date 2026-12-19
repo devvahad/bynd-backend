@@ -25,11 +25,11 @@ function getClient() {
       maxAttempts: 3,
       ...(AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY
         ? {
-            credentials: {
-              accessKeyId: AWS_ACCESS_KEY_ID,
-              secretAccessKey: AWS_SECRET_ACCESS_KEY,
-            },
-          }
+          credentials: {
+            accessKeyId: AWS_ACCESS_KEY_ID,
+            secretAccessKey: AWS_SECRET_ACCESS_KEY,
+          },
+        }
         : {}),
     });
   }
@@ -182,10 +182,85 @@ async function validatePhoneNumber({ phoneNumber }) {
   }
 }
 
+async function sendSMS({ phoneNumber, message, smsType = 'Transactional' }) {
+  const formattedPhone = normalizePhoneNumber(phoneNumber);
+
+  if (!formattedPhone) {
+    return {
+      success: false,
+      error: 'INVALID_PHONE_NUMBER',
+      message: 'Phone number must be a valid E.164 number.',
+    };
+  }
+
+  if (typeof message !== 'string' || !message.trim()) {
+    return {
+      success: false,
+      error: 'EMPTY_MESSAGE',
+      message: 'Message cannot be empty.',
+    };
+  }
+
+  const optOutCheck = await validatePhoneNumber({ phoneNumber: formattedPhone });
+  if (optOutCheck.optedOut) {
+    return {
+      success: false,
+      error: 'OPTED_OUT',
+      message: 'Phone number has opted out of SMS messages.',
+    };
+  }
+
+  const senderId = getSenderId();
+
+  try {
+    const command = new PublishCommand({
+      Message: message,
+      PhoneNumber: formattedPhone,
+      MessageAttributes: {
+        ...(senderId && {
+          'AWS.SNS.SMS.SenderID': {
+            DataType: 'String',
+            StringValue: senderId,
+          },
+        }),
+        'AWS.SNS.SMS.SMSType': {
+          DataType: 'String',
+          StringValue: smsType,
+        },
+      },
+    });
+
+    const result = await getClient().send(command);
+
+    logger.info('SMS sent successfully', {
+      phoneNumber: maskPhoneNumber(formattedPhone),
+      messageId: result.MessageId,
+    });
+
+    return {
+      success: true,
+      messageId: result.MessageId,
+      message: 'SMS sent successfully.',
+    };
+  } catch (error) {
+    logger.error('SNS sendSMS failed', {
+      phoneNumber: maskPhoneNumber(formattedPhone),
+      error: error.message,
+    });
+
+    return {
+      success: false,
+      error: error.name || 'SNS_ERROR',
+      message: 'Failed to send SMS.',
+    };
+  }
+}
+
 const AwsSNSService = {
   sendOTP,
+  sendSMS,
   validatePhoneNumber,
 };
 
 export default AwsSNSService;
-export { sendOTP, validatePhoneNumber };
+export { sendOTP, sendSMS, validatePhoneNumber };

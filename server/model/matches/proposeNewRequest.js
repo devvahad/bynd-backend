@@ -2,11 +2,11 @@ import { randomUUID } from 'crypto';
 import DateRequestModel from './dateRequestSchema.js';
 import MatchModel from './schema.js';
 import { UserModel } from '../index.js';
-import { ResponseUtility, PropsValidationUtility } from '../../utility/index.js';
-import { UnifiedNotificationService } from '../../services/index.js';
+import { ResponseUtility, PropsValidationUtility, TimeConversionUtility } from '../../utility/index.js';
+import { UnifiedNotificationService, NotificationTemplates } from '../../services/index.js';
 import {
   SUCCESS_CODE, DATE_REQUEST_STATUS, MATCH_STATUS, FIRST_DATE_ACTIVITIES,
-  PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS, DUPLICATE_KEY_ERROR_CODE,
+  PLAN_DATE_EXPIRY_HOURS, TYPE_OF_NOTIFICATIONS, DUPLICATE_KEY_ERROR_CODE, NOTIFICATION_CATEGORIES,
 } from '../../constants.js';
 
 export default async ({
@@ -144,17 +144,25 @@ export default async ({
     await MatchModel.findByIdAndUpdate(originalRequest.matchRef, {
       $set: { ...(isAcceptedRequest && { status: MATCH_STATUS.ACTIVE }) },
     });
-
+    
+    const rescheduleTimezone = newReceiver.timezone || proposer.timezone;
     UnifiedNotificationService({
       userId: newReceiverId,
-      title: 'Date Rescheduled',
-      subtitle: `${proposer.firstName} rescheduled your date.`,
+      category: NOTIFICATION_CATEGORIES.DATE_RESCHEDULES,
+      ...NotificationTemplates.dateReschedule({
+        partnerName: proposer.firstName,
+        date: TimeConversionUtility.formatLongDateInTimezone(selectedDateTime, rescheduleTimezone),
+        time: TimeConversionUtility.formatTimeInTimezone(selectedDateTime, rescheduleTimezone),
+        location: location ? location.name : originalRequest.location.name,
+        isTimeChange: false,
+      }),
+      sourceRef: userId,
       type: TYPE_OF_NOTIFICATIONS.DATE_REQUEST,
       reference: savedProposal._id.toString(),
       payload: {
         event: 'DATE_REQUEST_RESCHEDULED', matchId: match._id.toString(), dateRequestId: savedProposal._id.toString(),
       },
-    }).catch(() => {});
+    }).catch(() => { });
 
     return ResponseUtility.SUCCESS({
       message: 'Counter-proposal sent successfully.',

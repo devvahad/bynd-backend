@@ -1,13 +1,8 @@
 import { UserModel } from '../index.js';
 import PromptModel from '../prompt/index.js';
 import { PropsValidationUtility, ResponseUtility } from '../../utility/index.js';
-import { SUCCESS_CODE, MAX_PROFILE_PERCENTAGE, PROFILE_COMPLETENESS_RULES, PREMIUM_FEATURE_DEFINITIONS } from '../../constants.js';
-
-const calculateProfilePercentage = (user, promptsCount) => {
-  const ctx = { promptsCount };
-  const total = PROFILE_COMPLETENESS_RULES.reduce((sum, rule) => (rule.test(user, ctx) ? sum + rule.weight : sum), 0);
-  return Math.min(total, MAX_PROFILE_PERCENTAGE);
-};
+import calculateProfilePercentage from '../../utility/profilePercentage.js';
+import { SUCCESS_CODE, PREMIUM_FEATURE_DEFINITIONS } from '../../constants.js';
 
 const buildPremiumFeatures = () =>
   PREMIUM_FEATURE_DEFINITIONS.map(({ icon, title }) => ({ icon, title, description: 'Active', enabled: true }));

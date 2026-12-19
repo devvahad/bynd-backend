@@ -19,6 +19,7 @@ export default async () => {
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
   const userOverviewAgg = await UserModel.aggregate([
+    { $match: { verified: true } },
     {
       $group: {
         _id: null,

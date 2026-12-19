@@ -1,6 +1,13 @@
 import UserModel from './index.js';
 import { ResponseUtility } from '../../utility/index.js';
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from '../../constants.js';
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, DEFAULT_NOTIFICATION_PREFERENCES } from '../../constants.js';
+
+const mergeWithDefaults = (stored = {}) => Object.fromEntries(
+  Object.values(NOTIFICATION_CATEGORIES).map((category) => [
+    category,
+    { ...(DEFAULT_NOTIFICATION_PREFERENCES[category] || { push: false, email: false, sms: false }), ...(stored?.[category] || {}) },
+  ]),
+);
 
 const getCapabilities = (user) => ({
   canReceivePush: !!(user.device && user.fcmToken),
@@ -21,7 +28,7 @@ const GetNotificationPreferences = async ({ id }) => {
 
   return ResponseUtility.SUCCESS({
     data: {
-      preferences: user.notificationPreferences || {},
+      preferences: mergeWithDefaults(user.notificationPreferences),
       capabilities,
       contactInfo: {
         email: user.email || null,
@@ -101,7 +108,7 @@ const UpdateNotificationPreference = async ({ id, category, channel, enabled }) 
 
   return ResponseUtility.SUCCESS({
     message: 'Notification preference updated successfully.',
-    data: { category, channel, enabled, allPreferences: updatedUser.notificationPreferences },
+    data: { category, channel, enabled, allPreferences: mergeWithDefaults(updatedUser.notificationPreferences) },
   });
 };
 
@@ -134,7 +141,7 @@ const EnableAllNotifications = async ({ id }) => {
   const updatedUser = await setAllChannels({ id, value: true });
   return ResponseUtility.SUCCESS({
     message: 'All available notifications have been enabled.',
-    data: { preferences: updatedUser.notificationPreferences },
+    data: { preferences: mergeWithDefaults(updatedUser.notificationPreferences) },
   });
 };
 
@@ -142,7 +149,7 @@ const DisableAllNotifications = async ({ id }) => {
   const updatedUser = await setAllChannels({ id, value: false });
   return ResponseUtility.SUCCESS({
     message: 'All notifications have been disabled.',
-    data: { preferences: updatedUser.notificationPreferences },
+    data: { preferences: mergeWithDefaults(updatedUser.notificationPreferences) },
   });
 };
 

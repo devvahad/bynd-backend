@@ -34,7 +34,7 @@ export default async ({ id, photo, action = 'upload', photoUrl, photoOrder }) =>
 
     switch (action) {
       case 'upload': {
-        const photoBuffer = Buffer.isBuffer(photo) ? photo : photo?.data;
+        const photoBuffer = Buffer.isBuffer(photo) ? photo : (photo?.buffer || photo?.data);
         if (!Buffer.isBuffer(photoBuffer) || photoBuffer.length === 0) {
           throw ResponseUtility.MISSING_PROPS({ message: 'Photo is required for upload.' });
         }

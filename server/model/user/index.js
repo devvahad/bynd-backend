@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { HashUtility } from '../../utility/index.js';
+import { DEFAULT_NOTIFICATION_PREFERENCES } from '../../constants.js';
 
 const { Schema, model } = mongoose;
 
@@ -17,6 +18,11 @@ const UserSchema = new Schema(
     name: { type: String, trim: true },
     firstName: { type: String, trim: true, minlength: 2, maxlength: 40 },
     email: { type: String, trim: true, lowercase: true, unique: true, sparse: true },
+    emailVerified: { type: Boolean, default: false },
+    emailToken: { type: String },
+    emailTokenDate: { type: Number },
+    emailVerificationAttempts: { type: Number, default: 0 },
+    lastEmailVerificationAttempt: { type: Number },
 
     phoneCode: { type: String },
     phoneNumber: { type: String, minlength: 7, maxlength: 13 },
@@ -98,6 +104,7 @@ const UserSchema = new Schema(
 
     zodiacSign: { type: String },
     userEthnicities: { type: [String], default: [] },
+    skipUserEthnicities: { type: Boolean, default: false },
 
     children: { type: String },
     familyPlans: { type: String },
@@ -130,18 +137,23 @@ const UserSchema = new Schema(
     meetingAvailability: { type: [{}], default: [] },
 
     photos: { type: [PhotoSchema], default: [] },
+    picture: { type: String },
     photosSkipped: { type: Boolean, default: false },
     photosStepCompleted: { type: Boolean, default: false },
 
     skipPrompts: { type: Boolean, default: false },
     promptsStepCompleted: { type: Boolean, default: false },
 
-    notificationPreferences: { type: Schema.Types.Mixed, default: {} },
+    notificationPreferences: {
+      type: Schema.Types.Mixed,
+      default: () => JSON.parse(JSON.stringify(DEFAULT_NOTIFICATION_PREFERENCES)),
+    },
 
     profileProgress: { type: Number, default: 0 },
     isPremium: { type: Boolean, default: false },
     subscriptionExpired: { type: Boolean, default: false },
     incognitoMode: { type: Boolean, default: false },
+    incognitoEnabledAt: { type: Date, default: null },
     matchScore: { type: Number, default: 0 },
     isOnboardingCompleted: { type: Boolean, default: false },
 
@@ -204,9 +216,6 @@ const UserSchema = new Schema(
   { timestamps: true },
 );
 
-UserSchema.index({ email: 1 });
-UserSchema.index({ googleId: 1 });
-UserSchema.index({ appleId: 1 });
 UserSchema.index({ phoneNumber: 1, phoneCode: 1 });
 UserSchema.index({ deleted: 1, verified: 1 });
 UserSchema.index({ location: '2dsphere' });

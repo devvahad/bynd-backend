@@ -12,3 +12,4 @@ export { default as AwsSNSService } from './awsSNS.js';
 export * from './tokenVersion.js';
 export { default as UnifiedNotificationService } from './unifiedNotification.js';
 export { default as AndroidSubscriptionService } from './androidSubscription.js';
+export { default as NotificationTemplates } from './notificationTemplates.js';

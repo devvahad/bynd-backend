@@ -3,7 +3,7 @@ import {
   HashUtility,
   TokenUtility,
 } from '../../utility/index.js';
-import { AdminModel } from '../../schemas/index.js';
+import AdminModel from './index.js';
 import { DUMMY_HASH } from '../../constants.js';
 
 const safeCompare = async (text, hash) => {
